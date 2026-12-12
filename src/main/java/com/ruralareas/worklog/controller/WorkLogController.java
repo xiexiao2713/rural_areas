@@ -52,9 +52,10 @@ public class WorkLogController {
     @GetMapping("/list")
     public ApiResult<?> list(@RequestParam(required = false) String kind,
                              @RequestParam(required = false) String status,
+                             @RequestParam(required = false) Long tenderId,
                              @RequestParam(defaultValue = "1") int pageNum,
                              @RequestParam(defaultValue = "20") int pageSize) {
-        return ApiResult.ok(mWorkLogService.list(kind, status,
+        return ApiResult.ok(mWorkLogService.list(kind, status, tenderId,
             Math.max(1, pageNum), Math.min(100, Math.max(1, pageSize))));
     }
 
@@ -68,9 +69,10 @@ public class WorkLogController {
      */
     @GetMapping("/reviewList")
     public ApiResult<?> reviewList(@RequestParam(required = false) String kind,
+                                   @RequestParam(required = false) Long tenderId,
                                    @RequestParam(defaultValue = "1") int pageNum,
                                    @RequestParam(defaultValue = "20") int pageSize) {
-        return ApiResult.ok(mWorkLogService.reviewList(kind,
+        return ApiResult.ok(mWorkLogService.reviewList(kind, tenderId,
             Math.max(1, pageNum), Math.min(100, Math.max(1, pageSize))));
     }
 

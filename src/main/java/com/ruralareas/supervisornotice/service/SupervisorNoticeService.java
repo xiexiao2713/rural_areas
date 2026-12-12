@@ -28,7 +28,7 @@ public interface SupervisorNoticeService {
      * @param pageSize 每页条数
      * @return 分页结果
      */
-    PageResult<ListItemVo> list(String status, long pageNum, long pageSize);
+    PageResult<ListItemVo> list(String status, Long tenderId, long pageNum, long pageSize);
 
     /**
      * 取待我审核列表。
@@ -37,7 +37,7 @@ public interface SupervisorNoticeService {
      * @param pageSize 每页条数
      * @return 分页结果
      */
-    PageResult<ListItemVo> reviewList(long pageNum, long pageSize);
+    PageResult<ListItemVo> reviewList(Long tenderId, long pageNum, long pageSize);
 
     /**
      * 取通知单详情。

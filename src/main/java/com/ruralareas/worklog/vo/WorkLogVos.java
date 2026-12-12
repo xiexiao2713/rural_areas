@@ -46,7 +46,7 @@ public final class WorkLogVos {
      * @param imageList 首轮附件
      */
     public record ListItemVo(Long id, String kind, Integer serialNo, String status, String content,
-                             String reporterName, String submitTime, String reviewedAt,
+                             String reporterName, Long tenderId, String tenderName, String submitTime, String reviewedAt,
                              String reviewComment, Integer entryCount, List<ImageVo> imageList) {
     }
 
@@ -80,6 +80,6 @@ public final class WorkLogVos {
      * @param entries 全部上报轮次
      */
     public record DetailVo(Long id, String kind, Integer serialNo, String status, String reporterName,
-                           String submitTime, List<EntryVo> entries) {
+                           Long tenderId, String tenderName, String submitTime, List<EntryVo> entries) {
     }
 }

@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS `supervisor_notice` (
   `issuer_id`        BIGINT      NOT NULL COMMENT '发起人 userId',
   `issuer_name`      VARCHAR(64) NOT NULL COMMENT '发起人姓名快照',
   `role_id`          BIGINT      NOT NULL COMMENT '发起时角色快照',
+  `tender_id`        BIGINT      DEFAULT NULL COMMENT '操作人所在标段 id',
+  `tender_name`      VARCHAR(128) DEFAULT NULL COMMENT '操作人所在标段名称快照',
   `status`           VARCHAR(16) NOT NULL COMMENT 'pending 待回复 / replied 待审核 / approved 已通过 / rejected 已驳回',
   `current_entry_id` BIGINT      NOT NULL COMMENT '当前最新轮次 id',
   `last_submit_at`   DATETIME    NOT NULL COMMENT '最近一次通知或回复时间',
@@ -21,6 +23,7 @@ CREATE TABLE IF NOT EXISTS `supervisor_notice` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_supervisor_notice_serial` (`issuer_id`, `serial_no`),
   KEY `idx_supervisor_notice_status` (`status`),
+  KEY `idx_supervisor_notice_tender` (`tender_id`),
   KEY `idx_supervisor_notice_submit` (`last_submit_at`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '监理通知单主表';
 

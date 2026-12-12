@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruralareas.common.BizException;
 import com.ruralareas.common.PageResult;
+import com.ruralareas.entity.Tender;
+import com.ruralareas.mapper.TenderMapper;
 import com.ruralareas.security.CurrentUser;
 import com.ruralareas.support.FileStorage;
 import com.ruralareas.supervisornotice.entity.SupervisorNotice;
@@ -27,6 +29,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,13 +48,22 @@ public class SupervisorNoticeServiceImpl implements SupervisorNoticeService {
     private final SupervisorNoticeMapper mNoticeMapper;
     private final SupervisorNoticeEntryMapper mEntryMapper;
     private final FileStorage mFileStorage;
+    private final TenderMapper mTenderMapper;
 
     public SupervisorNoticeServiceImpl(SupervisorNoticeMapper noticeMapper,
                                        SupervisorNoticeEntryMapper entryMapper,
                                        FileStorage fileStorage) {
+        this(noticeMapper, entryMapper, fileStorage, null);
+    }
+
+    @Autowired
+    public SupervisorNoticeServiceImpl(SupervisorNoticeMapper noticeMapper,
+                                       SupervisorNoticeEntryMapper entryMapper,
+                                       FileStorage fileStorage, TenderMapper tenderMapper) {
         mNoticeMapper = noticeMapper;
         mEntryMapper = entryMapper;
         mFileStorage = fileStorage;
+        mTenderMapper = tenderMapper;
     }
 
     @Override
@@ -63,22 +75,28 @@ public class SupervisorNoticeServiceImpl implements SupervisorNoticeService {
     }
 
     @Override
-    public PageResult<ListItemVo> list(String status, long pageNum, long pageSize) {
+    public PageResult<ListItemVo> list(String status, Long tenderId, long pageNum, long pageSize) {
         CurrentUser.Principal user = NoticeRoles.requireUser();
         QueryWrapper<SupervisorNotice> wrapper = new QueryWrapper<>();
         applyVisibility(wrapper, user.roleId());
         if (status != null && !status.isBlank()) {
             wrapper.eq("status", status);
         }
+        if (tenderId != null) {
+            wrapper.eq("tender_id", tenderId);
+        }
         wrapper.orderByDesc("last_submit_at").orderByDesc("id");
         return toPage(mNoticeMapper.selectPage(new Page<>(pageNum, pageSize), wrapper), false);
     }
 
     @Override
-    public PageResult<ListItemVo> reviewList(long pageNum, long pageSize) {
+    public PageResult<ListItemVo> reviewList(Long tenderId, long pageNum, long pageSize) {
         NoticeRoles.requireReviewer(NoticeRoles.requireUser().roleId());
         QueryWrapper<SupervisorNotice> wrapper = new QueryWrapper<>();
         wrapper.eq("status", NoticeRoles.STATUS_REPLIED);
+        if (tenderId != null) {
+            wrapper.eq("tender_id", tenderId);
+        }
         wrapper.orderByDesc("last_submit_at").orderByDesc("id");
         return toPage(mNoticeMapper.selectPage(new Page<>(pageNum, pageSize), wrapper), true);
     }
@@ -96,7 +114,8 @@ public class SupervisorNoticeServiceImpl implements SupervisorNoticeService {
             vos.add(toEntryVo(entry, images.getOrDefault(entry.getId(), List.of())));
         }
         return new DetailVo(notice.getId(), notice.getSerialNo(), notice.getTitle(), notice.getStatus(),
-            notice.getIssuerName(), NoticeRoles.format(notice.getLastSubmitAt()), vos);
+            notice.getIssuerName(), notice.getTenderId(), notice.getTenderName(),
+            NoticeRoles.format(notice.getLastSubmitAt()), vos);
     }
 
     @Override
@@ -111,6 +130,7 @@ public class SupervisorNoticeServiceImpl implements SupervisorNoticeService {
         notice.setIssuerId(user.userId());
         notice.setIssuerName(user.username());
         notice.setRoleId(user.roleId());
+        setTenderSnapshot(notice, user);
         notice.setStatus(NoticeRoles.STATUS_PENDING);
         notice.setCurrentEntryId(0L);
         notice.setLastSubmitAt(LocalDateTime.now());
@@ -232,7 +252,8 @@ public class SupervisorNoticeServiceImpl implements SupervisorNoticeService {
         SupervisorNoticeEntry latest = entries.isEmpty() ? null : entries.get(entries.size() - 1);
         SupervisorNoticeEntry target = latestEntry ? latest : first;
         return new ListItemVo(notice.getId(), notice.getSerialNo(), notice.getTitle(), notice.getStatus(),
-            target == null ? "" : target.getContent(), notice.getIssuerName(),
+            target == null ? "" : target.getContent(), notice.getIssuerName(), notice.getTenderId(),
+            notice.getTenderName(),
             NoticeRoles.format(notice.getLastSubmitAt()), latest == null ? "" : NoticeRoles.format(latest.getReviewedAt()),
             latest == null ? "" : latest.getReviewComment(), entries.size(),
             target == null ? List.of() : images.getOrDefault(target.getId(), List.of()));
@@ -308,6 +329,18 @@ public class SupervisorNoticeServiceImpl implements SupervisorNoticeService {
         entry.setUserId(user.userId());
         entry.setUserName(user.username());
         return entry;
+    }
+
+    private void setTenderSnapshot(SupervisorNotice notice, CurrentUser.Principal user) {
+        if (user.tenderId() == null || mTenderMapper == null) {
+            throw new BizException("操作人未绑定标段");
+        }
+        Tender tender = mTenderMapper.selectById(user.tenderId());
+        if (tender == null) {
+            throw new BizException("操作人所在标段不存在");
+        }
+        notice.setTenderId(tender.getId());
+        notice.setTenderName(tender.getTenderName());
     }
 
     private int nextSerial(Long issuerId) {

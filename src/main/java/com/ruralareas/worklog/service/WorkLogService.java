@@ -29,7 +29,7 @@ public interface WorkLogService {
      * @param pageSize 每页条数
      * @return 分页结果
      */
-    PageResult<ListItemVo> list(String kind, String status, long pageNum, long pageSize);
+    PageResult<ListItemVo> list(String kind, String status, Long tenderId, long pageNum, long pageSize);
 
     /**
      * 待我审核列表。
@@ -39,7 +39,7 @@ public interface WorkLogService {
      * @param pageSize 每页条数
      * @return 分页结果
      */
-    PageResult<ListItemVo> reviewList(String kind, long pageNum, long pageSize);
+    PageResult<ListItemVo> reviewList(String kind, Long tenderId, long pageNum, long pageSize);
 
     /**
      * 日志详情。

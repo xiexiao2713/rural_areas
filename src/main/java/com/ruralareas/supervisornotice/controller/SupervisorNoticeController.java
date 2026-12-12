@@ -50,9 +50,10 @@ public class SupervisorNoticeController {
      */
     @GetMapping("/list")
     public ApiResult<?> list(@RequestParam(required = false) String status,
+                             @RequestParam(required = false) Long tenderId,
                              @RequestParam(defaultValue = "1") int pageNum,
                              @RequestParam(defaultValue = "20") int pageSize) {
-        return ApiResult.ok(mNoticeService.list(status,
+        return ApiResult.ok(mNoticeService.list(status, tenderId,
             Math.max(1, pageNum), Math.min(100, Math.max(1, pageSize))));
     }
 
@@ -65,8 +66,9 @@ public class SupervisorNoticeController {
      */
     @GetMapping("/reviewList")
     public ApiResult<?> reviewList(@RequestParam(defaultValue = "1") int pageNum,
+                                   @RequestParam(required = false) Long tenderId,
                                    @RequestParam(defaultValue = "20") int pageSize) {
-        return ApiResult.ok(mNoticeService.reviewList(
+        return ApiResult.ok(mNoticeService.reviewList(tenderId,
             Math.max(1, pageNum), Math.min(100, Math.max(1, pageSize))));
     }
 

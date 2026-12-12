@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruralareas.common.BizException;
 import com.ruralareas.common.PageResult;
+import com.ruralareas.entity.Tender;
+import com.ruralareas.mapper.TenderMapper;
 import com.ruralareas.security.CurrentUser;
 import com.ruralareas.support.FileStorage;
 import com.ruralareas.worklog.entity.WorkLog;
@@ -27,6 +29,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,12 +48,20 @@ public class WorkLogServiceImpl implements WorkLogService {
     private final WorkLogMapper mWorkLogMapper;
     private final WorkLogEntryMapper mEntryMapper;
     private final FileStorage mFileStorage;
+    private final TenderMapper mTenderMapper;
 
     public WorkLogServiceImpl(WorkLogMapper workLogMapper, WorkLogEntryMapper entryMapper,
                               FileStorage fileStorage) {
+        this(workLogMapper, entryMapper, fileStorage, null);
+    }
+
+    @Autowired
+    public WorkLogServiceImpl(WorkLogMapper workLogMapper, WorkLogEntryMapper entryMapper,
+                              FileStorage fileStorage, TenderMapper tenderMapper) {
         mWorkLogMapper = workLogMapper;
         mEntryMapper = entryMapper;
         mFileStorage = fileStorage;
+        mTenderMapper = tenderMapper;
     }
 
     @Override
@@ -60,7 +71,8 @@ public class WorkLogServiceImpl implements WorkLogService {
     }
 
     @Override
-    public PageResult<ListItemVo> list(String kind, String status, long pageNum, long pageSize) {
+    public PageResult<ListItemVo> list(String kind, String status, Long tenderId,
+                                       long pageNum, long pageSize) {
         CurrentUser.Principal user = WorkLogRoles.requireUser();
         QueryWrapper<WorkLog> wrapper = new QueryWrapper<>();
         applyVisibility(wrapper, user);
@@ -70,13 +82,16 @@ public class WorkLogServiceImpl implements WorkLogService {
         if (status != null && !status.isBlank()) {
             wrapper.eq("status", status);
         }
+        if (tenderId != null) {
+            wrapper.eq("tender_id", tenderId);
+        }
         wrapper.orderByDesc("last_submit_at").orderByDesc("id");
         IPage<WorkLog> page = mWorkLogMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return toPage(page, false);
     }
 
     @Override
-    public PageResult<ListItemVo> reviewList(String kind, long pageNum, long pageSize) {
+    public PageResult<ListItemVo> reviewList(String kind, Long tenderId, long pageNum, long pageSize) {
         CurrentUser.Principal user = WorkLogRoles.requireUser();
         List<String> reviewKinds = WorkLogRoles.reviewKinds(user.roleId());
         if (reviewKinds.isEmpty()) {
@@ -89,6 +104,9 @@ public class WorkLogServiceImpl implements WorkLogService {
         wrapper.in("kind", reviewKinds).eq("status", WorkLogRoles.STATUS_PENDING);
         if (kind != null && !kind.isBlank()) {
             wrapper.eq("kind", kind);
+        }
+        if (tenderId != null) {
+            wrapper.eq("tender_id", tenderId);
         }
         wrapper.orderByDesc("last_submit_at").orderByDesc("id");
         IPage<WorkLog> page = mWorkLogMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
@@ -109,7 +127,8 @@ public class WorkLogServiceImpl implements WorkLogService {
                 WorkLogRoles.format(entry.getReviewedAt()), images.getOrDefault(entry.getId(), List.of())));
         }
         return new DetailVo(log.getId(), log.getKind(), log.getSerialNo(), log.getStatus(),
-            log.getReporterName(), WorkLogRoles.format(log.getLastSubmitAt()), vos);
+            log.getReporterName(), log.getTenderId(), log.getTenderName(),
+            WorkLogRoles.format(log.getLastSubmitAt()), vos);
     }
 
     @Override
@@ -124,6 +143,7 @@ public class WorkLogServiceImpl implements WorkLogService {
         log.setReporterId(user.userId());
         log.setReporterName(user.username());
         log.setRoleId(user.roleId());
+        setTenderSnapshot(log, user);
         log.setStatus(WorkLogRoles.STATUS_PENDING);
         log.setCurrentEntryId(0L);
         log.setLastSubmitAt(LocalDateTime.now());
@@ -261,7 +281,8 @@ public class WorkLogServiceImpl implements WorkLogService {
 
     private ListItemVo toListItem(WorkLog log, WorkLogEntry entry, List<ImageVo> images, int entryCount) {
         return new ListItemVo(log.getId(), log.getKind(), log.getSerialNo(), log.getStatus(),
-            entry == null ? "" : entry.getContent(), log.getReporterName(),
+            entry == null ? "" : entry.getContent(), log.getReporterName(), log.getTenderId(),
+            log.getTenderName(),
             WorkLogRoles.format(log.getLastSubmitAt()), entry == null ? "" : WorkLogRoles.format(entry.getReviewedAt()),
             entry == null ? "" : entry.getReviewComment(), entryCount, images);
     }
@@ -325,6 +346,18 @@ public class WorkLogServiceImpl implements WorkLogService {
         entry.setContent(content.trim());
         entry.setStatus(WorkLogRoles.STATUS_PENDING);
         return entry;
+    }
+
+    private void setTenderSnapshot(WorkLog log, CurrentUser.Principal user) {
+        if (user.tenderId() == null || mTenderMapper == null) {
+            throw new BizException("操作人未绑定标段");
+        }
+        Tender tender = mTenderMapper.selectById(user.tenderId());
+        if (tender == null) {
+            throw new BizException("操作人所在标段不存在");
+        }
+        log.setTenderId(tender.getId());
+        log.setTenderName(tender.getTenderName());
     }
 
     private int nextSerial(String kind, Long reporterId) {

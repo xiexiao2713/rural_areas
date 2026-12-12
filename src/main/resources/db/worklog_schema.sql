@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS `work_log` (
   `reporter_id`      BIGINT      NOT NULL COMMENT '上报人 userId',
   `reporter_name`    VARCHAR(64) NOT NULL COMMENT '上报人姓名快照',
   `role_id`          BIGINT      NOT NULL COMMENT '上报时角色快照',
+  `tender_id`        BIGINT      DEFAULT NULL COMMENT '操作人所在标段 id',
+  `tender_name`      VARCHAR(128) DEFAULT NULL COMMENT '操作人所在标段名称快照',
   `status`           VARCHAR(16) NOT NULL COMMENT 'pending / approved / rejected',
   `current_entry_id` BIGINT      NOT NULL COMMENT '当前最新版本 id',
   `last_submit_at`   DATETIME    NOT NULL COMMENT '最近一次上报时间',
@@ -22,6 +24,7 @@ CREATE TABLE IF NOT EXISTS `work_log` (
   UNIQUE KEY `uk_work_log_serial` (`kind`, `reporter_id`, `serial_no`),
   KEY `idx_work_log_kind_status` (`kind`, `status`),
   KEY `idx_work_log_reporter` (`reporter_id`),
+  KEY `idx_work_log_tender` (`tender_id`),
   KEY `idx_work_log_submit` (`last_submit_at`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '施工/监理日志主表';
 

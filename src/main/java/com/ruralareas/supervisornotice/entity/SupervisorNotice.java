@@ -22,6 +22,8 @@ public class SupervisorNotice {
     private Long issuerId;
     private String issuerName;
     private Long roleId;
+    private Long tenderId;
+    private String tenderName;
     private String status;
     private Long currentEntryId;
     private LocalDateTime lastSubmitAt;
@@ -77,6 +79,22 @@ public class SupervisorNotice {
 
     public void setRoleId(Long roleId) {
         this.roleId = roleId;
+    }
+
+    public Long getTenderId() {
+        return tenderId;
+    }
+
+    public void setTenderId(Long tenderId) {
+        this.tenderId = tenderId;
+    }
+
+    public String getTenderName() {
+        return tenderName;
+    }
+
+    public void setTenderName(String tenderName) {
+        this.tenderName = tenderName;
     }
 
     public String getStatus() {

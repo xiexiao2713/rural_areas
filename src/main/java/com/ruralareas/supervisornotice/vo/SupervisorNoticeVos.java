@@ -47,7 +47,7 @@ public final class SupervisorNoticeVos {
      * @param imageList 首轮附件
      */
     public record ListItemVo(Long id, Integer serialNo, String title, String status, String content,
-                             String issuerName, String submitTime, String reviewedAt,
+                             String issuerName, Long tenderId, String tenderName, String submitTime, String reviewedAt,
                              String reviewComment, Integer entryCount, List<ImageVo> imageList) {
     }
 
@@ -83,6 +83,6 @@ public final class SupervisorNoticeVos {
      * @param entries 全部轮次
      */
     public record DetailVo(Long id, Integer serialNo, String title, String status, String issuerName,
-                           String submitTime, List<EntryVo> entries) {
+                           Long tenderId, String tenderName, String submitTime, List<EntryVo> entries) {
     }
 }
