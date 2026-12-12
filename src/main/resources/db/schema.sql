@@ -22,12 +22,12 @@ CREATE TABLE IF NOT EXISTS `sys_role` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '角色';
 
 -- ---------------------------------------------------------------------------
--- 用户：mobile 为登录账号（pc 用 mobile 字段登录，username 显示为姓名）
+-- 用户：mobile 为登录账号，支持手机号或自定义账号（pc 用 mobile 字段登录，username 显示为姓名）
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `sys_user` (
   `id`           BIGINT       NOT NULL AUTO_INCREMENT,
   `username`     VARCHAR(64)  NOT NULL COMMENT '姓名',
-  `mobile`       VARCHAR(20)  NOT NULL COMMENT '登录账号（手机号）',
+  `mobile`       VARCHAR(64)  NOT NULL COMMENT '登录账号，支持手机号或自定义账号',
   `password`     VARCHAR(100) NOT NULL COMMENT 'BCrypt 密文',
   `role_id`      BIGINT       NOT NULL COMMENT '角色 id',
   `project_id`   BIGINT       DEFAULT NULL COMMENT '绑定项目区，超管可为空',
@@ -41,6 +41,10 @@ CREATE TABLE IF NOT EXISTS `sys_user` (
   KEY `idx_user_project` (`project_id`),
   KEY `idx_user_tender` (`tender_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '后台用户';
+
+-- 已有库升级：账号放开后，旧库的 mobile 列可能仍是 VARCHAR(20)
+ALTER TABLE `sys_user`
+  MODIFY COLUMN `mobile` VARCHAR(64) NOT NULL COMMENT '登录账号，支持手机号或自定义账号';
 
 -- ---------------------------------------------------------------------------
 -- 项目区

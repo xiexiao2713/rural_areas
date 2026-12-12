@@ -13,7 +13,7 @@ public class SysUserVo {
   /** 姓名。 */
   private String username;
 
-  /** 登录账号（手机号）。 */
+  /** 登录账号，支持手机号或自定义账号。 */
   private String mobile;
 
   private Long roleId;

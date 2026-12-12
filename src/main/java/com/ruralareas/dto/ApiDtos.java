@@ -13,7 +13,7 @@ public final class ApiDtos {
   }
 
   public record LoginRequest(
-      @NotBlank String mobile,
+      @NotBlank @Size(max = 64) String mobile,
       @NotBlank String password) {
   }
 
@@ -22,7 +22,7 @@ public final class ApiDtos {
 
   public record UserCreateRequest(
       @NotBlank String username,
-      @NotBlank String mobile,
+      @NotBlank @Size(max = 64) String mobile,
       @NotBlank @Size(min = 6, max = 72) String password,
       @NotNull Long roleId,
       Long projectId,
@@ -32,7 +32,7 @@ public final class ApiDtos {
   public record UserUpdateRequest(
       @NotNull Long id,
       @NotBlank String username,
-      @NotBlank String mobile,
+      @NotBlank @Size(max = 64) String mobile,
       @NotNull Long roleId,
       Long projectId,
       Long tenderId) {

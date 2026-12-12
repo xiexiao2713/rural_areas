@@ -198,7 +198,7 @@ public class SysUserServiceImpl implements SysUserService {
         userMapper.updateById(user);
       }
     } catch (DuplicateKeyException ex) {
-      throw new BizException("手机号已存在");
+      throw new BizException("账号已存在");
     }
   }
 }

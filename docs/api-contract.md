@@ -65,6 +65,8 @@ pc 中存在拼写错误与同义字段混用，本系统统一。前端与后�
 | POST | `/api/user/delete` | `{id}` | `null` |
 | POST | `/api/user/getRole` | 无 | `{"1":"超级管理员","2":"业主","3":"施工单位","4":"监理"}` |
 
+`mobile` 为登录账号，支持手机号或自定义账号（最多 64 字符），保留字段名以兼容既有接口。
+
 pc 用 `/api/user/update` 同时承担改资料和重置密码（靠有无 `password` 区分），本系统拆成 `resetPassword`。
 pc 的删除是 `/api/user/delete/${id}` 路径参数，本系统改为请求体 `{id}`。
 

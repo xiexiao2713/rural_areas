@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 后台用户 sys_user。mobile 为登录账号，password 存 BCrypt 密文，不对外返回。
+ * 后台用户 sys_user。mobile 为登录账号（手机号或自定义账号），password 存 BCrypt 密文，不对外返回。
  */
 @TableName("sys_user")
 public class SysUser {
@@ -19,7 +19,7 @@ public class SysUser {
   /** 姓名。 */
   private String username;
 
-  /** 登录账号（手机号）。 */
+  /** 登录账号，支持手机号或自定义账号。 */
   private String mobile;
 
   /** BCrypt 密文，响应 VO 不下发。 */
